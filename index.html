@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pawdex — Don't pick a pet. Pick an amount.</title>
+<meta name="description" content="Pawdex turns a monthly amount into a fair-share basket of the rescue animals a calibrated model says are most likely to wait 100+ days. PetFinder.my AI Fur Good interactive demo (simulated).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23E2622F'/%3E%3Cg fill='%23fff'%3E%3Cellipse cx='32' cy='41' rx='11' ry='8'/%3E%3Cellipse cx='19' cy='30' rx='5' ry='6.5'/%3E%3Cellipse cx='45' cy='30' rx='5' ry='6.5'/%3E%3Cellipse cx='26' cy='21' rx='4.6' ry='6'/%3E%3Cellipse cx='38' cy='21' rx='4.6' ry='6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar" id="top">
+  <div class="topbar-in">
+    <a class="brand" href="#top" aria-label="Pawdex home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="34" height="34"><circle cx="32" cy="32" r="30" fill="#E2622F"/><g fill="#fff"><ellipse cx="32" cy="41" rx="11" ry="8"/><ellipse cx="19" cy="30" rx="5" ry="6.5"/><ellipse cx="45" cy="30" rx="5" ry="6.5"/><ellipse cx="26" cy="21" rx="4.6" ry="6"/><ellipse cx="38" cy="21" rx="4.6" ry="6"/></g></svg>
+      </span>
+      <span class="brand-name">Pawdex</span>
+      <span class="brand-rule" aria-hidden="true"></span>
+      <span class="brand-sub">PetFinder.my · AI Fur Good</span>
+    </a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#basketSection" id="navBasket" class="nav-hidden">Basket</a>
+      <a href="#statementSection" id="navStatement" class="nav-hidden">Statement</a>
+      <button class="btn navy small" id="openMethodology" type="button">Methodology &amp; transparency</button>
+    </nav>
+    <span class="sim-pill" title="This is a demonstration. No payments, sponsors or payouts are real.">Simulated demo</span>
+  </div>
+</header>
+
+<main>
+  <!-- ============================== HERO ============================== -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Interactive demo · up to 100 days+ of waiting, made visible</p>
+      <h1>Don't pick a pet.<br><span>Pick an amount.</span></h1>
+      <p class="lede">In the PetFinder.my starter data, <strong id="ledeCount">4,197</strong> animals — <strong id="ledeRate">28.0%</strong> — wait more than 100 days for a home. Pawdex turns your monthly amount into a <em>fair-share basket</em> of the animals a calibrated model says are most likely to wait longest.</p>
+      <div class="hero-stats" id="heroStats">
+        <div class="stat"><b id="statRate">27.99%</b><span>wait 100+ days<br>(4,197 of 14,993)</span></div>
+        <div class="stat"><b id="statLift">×1.96</b><span>held-out lift vs random<br>(top 20%, cap 2 per rescuer)</span></div>
+        <div class="stat"><b id="statAuc">0.770</b><span>group-CV AUC<br>grouped by rescuer</span></div>
+        <div class="stat"><b>$0<span>/mo</span></b><span>static hosting +<br>in-browser model</span></div>
+      </div>
+      <p class="hero-note">Validated on 14,993 real listings from 5,595 rescuers · model = one small JSON file evaluated in your browser · nothing leaves this page.</p>
+    </div>
+
+    <div class="builder card" id="builder" aria-label="Build your monthly basket">
+      <p class="card-kicker">Build your monthly basket</p>
+      <div class="amount-row">
+        <span class="amount-cur">RM</span>
+        <span class="amount-val" id="budgetValue">100</span>
+        <span class="amount-per">/ month</span>
+      </div>
+      <div class="chips" role="group" aria-label="Preset amounts">
+        <button type="button" class="chip" data-amount="50">RM 50</button>
+        <button type="button" class="chip is-active" data-amount="100">RM 100</button>
+        <button type="button" class="chip" data-amount="200">RM 200</button>
+      </div>
+      <label class="range-wrap">
+        <span class="sr-only">Monthly amount</span>
+        <input type="range" id="budgetSlider" min="20" max="500" step="10" value="100">
+      </label>
+      <div class="range-scale"><span>RM 20</span><span>RM 500</span></div>
+
+      <div class="builder-facts">
+        <div><b>5</b><span>animals in every basket</span></div>
+        <div><b>≤ 2</b><span>per rescuer — no shelter can dominate</span></div>
+        <div><b>Auto</b><span>rollover when someone is adopted</span></div>
+      </div>
+
+      <button class="btn primary big" id="buildBtn" type="button">Build my basket <span aria-hidden="true">→</span></button>
+      <p class="tiny">No sign-up, no payment. Your basket is computed on this device and kept in your browser only.</p>
+    </div>
+  </section>
+
+  <!-- ============================== HOW IT WORKS ============================== -->
+  <section class="how" id="how" aria-label="How Pawdex works">
+    <article class="how-card">
+      <span class="how-num">1</span>
+      <h3>You only choose an amount</h3>
+      <p>No browsing, no picking the cutest photo. Your monthly budget is the only input.</p>
+    </article>
+    <article class="how-card">
+      <span class="how-num">2</span>
+      <h3>The model builds a fair-share basket</h3>
+      <p>Each animal gets a calibrated risk of waiting 100+ days from a logistic model on profile + rescuer history. The top-risk animals join your basket — at most <strong>2 per rescuer</strong>.</p>
+    </article>
+    <article class="how-card">
+      <span class="how-num">3</span>
+      <h3>Adopted? The share rolls over</h3>
+      <p>When an animal is adopted, its share moves to the next best-fit candidate. You get a monthly impact statement showing where your money went.</p>
+    </article>
+  </section>
+
+  <!-- ============================== BASKET ============================== -->
+  <section class="basket" id="basketSection" hidden>
+    <div class="section-head">
+      <div>
+        <p class="eyebrow" id="basketEyebrow">Your basket · December 2026</p>
+        <h2 id="basketTitle">RM 100 / month · 5 animals · 3 rescuers</h2>
+        <p class="sub" id="basketSub"></p>
+      </div>
+      <div class="controls">
+        <label class="switch" for="rolloverToggle">
+          <input type="checkbox" id="rolloverToggle" checked>
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          <span class="switch-label">Auto-rollover</span>
+        </label>
+        <button class="btn ghost small" id="resetBtn" type="button">Reset demo</button>
+      </div>
+    </div>
+
+    <p class="rollover-note" id="rolloverNote"></p>
+    <div class="basket-grid" id="basketGrid" aria-live="polite"></div>
+
+    <!-- comparison -->
+    <div class="compare card" id="compareCard">
+      <div class="compare-head">
+        <div>
+          <p class="card-kicker">What your budget is choosing</p>
+          <h3>Is the basket really made of harder-to-place animals?</h3>
+        </div>
+        <span class="legend"><i class="dot model"></i>model <i class="dot photo"></i>photo-first <i class="dot random"></i>random</span>
+      </div>
+      <div class="compare-bars" id="compareBars"></div>
+      <p class="compare-foot" id="compareFoot"></p>
+      <div class="evidence-strip" id="evidenceStrip"></div>
+    </div>
+  </section>
+
+  <!-- ============================== STATEMENT ============================== -->
+  <section class="statement-section" id="statementSection" hidden>
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Deliverable · simulated</p>
+        <h2>Your monthly impact statement</h2>
+        <p class="sub">A readable receipt of what the model chose, why, and what changed this month.</p>
+      </div>
+      <div class="controls">
+        <button class="btn ghost small" id="printBtn" type="button">Print / save PDF</button>
+      </div>
+    </div>
+    <div class="statement card" id="statementCard"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-in">
+    <div class="footer-brand">
+      <span class="brand-name small">Pawdex</span>
+      <p>Fair-share sponsorship for animals who wait longest. A concept demo for the PetFinder.my · AI Fur Good hackathon.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Data</h4>
+      <p>Demo photos and profiles: PetFinder.my Adoption Prediction starter data via Kaggle — a small subset shown for demonstration only. Not affiliated with PetFinder.my. Live PetFinder.my is never queried.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Honest labels</h4>
+      <p>Payments, sponsor matching and payouts are simulated — nothing is charged. Predictions are statistical, not a guarantee. <button class="linklike" id="openMethodologyFooter" type="button">Read the methodology &amp; limitations</button>.</p>
+    </div>
+  </div>
+  <p class="footer-base">Code MIT · docs CC BY 4.0 (planned) · no analytics, no external fonts, no network calls after load.</p>
+</footer>
+
+<!-- ============================== METHODOLOGY DRAWER ============================== -->
+<div class="drawer-overlay" id="drawerOverlay" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true" tabindex="-1">
+  <div class="drawer-head">
+    <div>
+      <p class="eyebrow">Transparency</p>
+      <h2 id="drawerTitle">Methodology &amp; limitations</h2>
+    </div>
+    <button class="btn ghost small" id="closeDrawer" type="button" aria-label="Close methodology">Close ✕</button>
+  </div>
+  <nav class="drawer-nav" id="drawerNav" aria-label="Methodology sections"></nav>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<noscript>
+  <div class="noscript">Pawdex needs JavaScript to run the risk model in your browser. Please enable JavaScript — no data is sent anywhere.</div>
+</noscript>
+
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
