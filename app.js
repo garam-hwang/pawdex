@@ -434,7 +434,9 @@
     var fillPct = ((v - 20) / (500 - 20)) * 100;
     slider.style.setProperty('--fill', fillPct.toFixed(1) + '%');
     Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (c) {
-      c.classList.toggle('is-active', Number(c.getAttribute('data-amount')) === v);
+      var on = Number(c.getAttribute('data-amount')) === v;
+      c.classList.toggle('is-active', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     saveState();
   }
@@ -485,24 +487,60 @@
   }
 
   // ------------------------------------------------------------------ drawer / methodology
-  function openDrawer() {
+  // The drawer is a modal dialog: while it is open the rest of the page is inert and Tab stays inside it;
+  // while it is closed the drawer itself is inert so its buttons are never in the tab order.
+  var drawerReturnFocus = null;
+
+  function setBackgroundInert(on) {
+    Array.prototype.forEach.call(document.querySelectorAll('.topbar, main, .site-footer'), function (el) {
+      if (on) el.setAttribute('inert', ''); else el.removeAttribute('inert');
+    });
+  }
+  function setDrawerExpanded(on) {
+    ['openMethodology', 'openMethodologyFooter'].forEach(function (id) {
+      var b = $(id);
+      if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    });
+  }
+  function drawerFocusables() {
+    var sel = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+    return Array.prototype.filter.call($('drawer').querySelectorAll(sel), function (el) {
+      return !el.disabled && el.getClientRects().length > 0;
+    });
+  }
+  function openDrawer(trigger) {
+    var opener = (trigger && trigger.currentTarget) || (trigger && trigger.focus ? trigger : null) || document.activeElement;
+    drawerReturnFocus = (opener && opener.focus && opener !== document.body) ? opener : null;
     renderMethodology();
     $('drawerBody').scrollTop = 0;
     $('drawerOverlay').hidden = false;
-    $('drawer').setAttribute('aria-hidden', 'false');
+    var d = $('drawer');
+    d.inert = false;
+    d.removeAttribute('inert');
+    d.setAttribute('aria-hidden', 'false');
+    setBackgroundInert(true);
+    setDrawerExpanded(true);
     document.body.classList.add('no-scroll');
     requestAnimationFrame(function () {
       $('drawerOverlay').classList.add('open');
-      $('drawer').classList.add('open');
+      d.classList.add('open');
       $('closeDrawer').focus();
     });
   }
   function closeDrawer() {
+    var d = $('drawer');
+    if (d.getAttribute('aria-hidden') !== 'false') return;
     $('drawerOverlay').classList.remove('open');
-    $('drawer').classList.remove('open');
-    $('drawer').setAttribute('aria-hidden', 'true');
+    d.classList.remove('open');
+    d.setAttribute('aria-hidden', 'true');
+    d.inert = true;
+    setBackgroundInert(false);
+    setDrawerExpanded(false);
     document.body.classList.remove('no-scroll');
     setTimeout(function () { $('drawerOverlay').hidden = true; }, 260);
+    var back = drawerReturnFocus;
+    drawerReturnFocus = null;
+    if (back && document.contains(back) && back.focus) back.focus();
   }
 
   function mtable(headers, rows) {
@@ -759,7 +797,7 @@
         '<li><strong>Not affiliated</strong> with PetFinder.my. No real brand logos or real sponsor names are used.</li>' +
         '<li><strong>No personal data:</strong> no login, no email, no analytics. State lives only in this browser\u2019s localStorage (anonymous supporter #' + esc(state.sponsor) + ').</li>' +
         '<li><strong>No external requests:</strong> no CDNs, no web fonts, no trackers \u2014 the page renders offline once loaded.</li>' +
-        '<li><strong>Licence (planned):</strong> code MIT, documentation CC BY 4.0; trained weights = model.json with full preprocessing, re-trainable.</li>' +
+        '<li><strong>Licence:</strong> code MIT, documentation CC BY 4.0; trained weights = model.json with full preprocessing, re-trainable.</li>' +
       '</ul>'
     });
 
@@ -795,12 +833,21 @@
       if (btn && !btn.disabled) simulateAdoption(btn.getAttribute('data-simulate'));
     });
     $('printBtn').addEventListener('click', function () { window.print(); });
-    $('openMethodology').addEventListener('click', openDrawer);
-    $('openMethodologyFooter').addEventListener('click', openDrawer);
+    $('openMethodology').addEventListener('click', function (e) { openDrawer(e.currentTarget); });
+    $('openMethodologyFooter').addEventListener('click', function (e) { openDrawer(e.currentTarget); });
     $('closeDrawer').addEventListener('click', closeDrawer);
     $('drawerOverlay').addEventListener('click', closeDrawer);
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && $('drawer').classList.contains('open')) closeDrawer();
+      var d = $('drawer');
+      if (d.getAttribute('aria-hidden') !== 'false') return;
+      if (e.key === 'Escape') { e.preventDefault(); closeDrawer(); return; }
+      if (e.key !== 'Tab') return;
+      var f = drawerFocusables();
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1], idx = f.indexOf(document.activeElement);
+      if (idx === -1) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if (!e.shiftKey && idx === f.length - 1) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && idx === 0) { e.preventDefault(); last.focus(); }
     });
   }
 

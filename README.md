@@ -30,12 +30,20 @@ No external requests: no CDN, no web fonts, no analytics, no backend. Everything
 ## Run it locally
 
 ```bash
-cd deploy
+cd pawdex                        # this repository root
 python3 -m http.server 8080      # any static server works
 # open http://localhost:8080
 ```
 
 (`file://` blocks `fetch()` of the JSON data, so a tiny static server is needed.)
+
+## Accessibility
+
+* *Methodology & transparency* is a modal dialog: on open, focus moves to **Close** and Tab / Shift+Tab wrap
+  inside the drawer while the rest of the page is `inert`; Escape, the overlay or **Close** all return focus
+  to the button that opened it. While closed the drawer is `inert`, so its controls are never in the tab order.
+* The preset amount chips expose `aria-pressed`, risk meters and wait-time bars are `role="img"` with text
+  labels, and status toasts announce through `role="status"`.
 
 ## The model in four lines
 

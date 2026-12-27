@@ -1,18 +1,18 @@
 # Pawdex — deployment steps (GitHub Pages / Cloudflare Pages)
 
-> **Status: NOT deployed.** This folder is deployment-ready only. Publishing anything public (GitHub repo,
-> Pages/Cloudflare site, YouTube, Kaggle writeup) is an outside-facing action and runs only after the owner
-> approves it. These steps are for that moment.
+> **Status: published** at <https://garam-hwang.github.io/pawdex/> (GitHub Pages, branch `main`, folder `/`).
+> This folder is the complete site root. The steps below are kept for reproducing the deployment or
+> moving it to another host (Cloudflare Pages); publishing anything new is an outside-facing action that
+> runs only after the owner approves it.
 
-`deploy/` is the complete site root: `index.html`, `styles.css`, `app.js`, `model.js`, `data/*.json`,
+This folder is the complete site root: `index.html`, `styles.css`, `app.js`, `model.js`, `data/*.json`,
 `assets/photos/*.webp`, `.nojekyll`, plus these docs. No build step, no environment variables, no secrets.
 Total served payload **1.35 MiB**.
 
 ## 0. Sanity check before publishing (locally, 1 minute)
 
 ```bash
-cd deploy
-python3 -m http.server 8080        # open http://localhost:8080
+python3 -m http.server 8080        # from this folder, then open http://localhost:8080
 ```
 
 * Hero shows 27.99% / ×1.96 / 0.769 / $0 and the banner "Simulated demo".

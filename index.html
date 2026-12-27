@@ -24,7 +24,7 @@
       <a href="#how">How it works</a>
       <a href="#basketSection" id="navBasket" class="nav-hidden">Basket</a>
       <a href="#statementSection" id="navStatement" class="nav-hidden">Statement</a>
-      <button class="btn navy small" id="openMethodology" type="button">Methodology &amp; transparency</button>
+      <button class="btn navy small" id="openMethodology" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer">Methodology &amp; transparency</button>
     </nav>
     <span class="sim-pill" title="This is a demonstration. No payments, sponsors or payouts are real.">Simulated demo</span>
   </div>
@@ -54,9 +54,9 @@
         <span class="amount-per">/ month</span>
       </div>
       <div class="chips" role="group" aria-label="Preset amounts">
-        <button type="button" class="chip" data-amount="50">RM 50</button>
-        <button type="button" class="chip is-active" data-amount="100">RM 100</button>
-        <button type="button" class="chip" data-amount="200">RM 200</button>
+        <button type="button" class="chip" data-amount="50" aria-pressed="false">RM 50</button>
+        <button type="button" class="chip is-active" data-amount="100" aria-pressed="true">RM 100</button>
+        <button type="button" class="chip" data-amount="200" aria-pressed="false">RM 200</button>
       </div>
       <label class="range-wrap">
         <span class="sr-only">Monthly amount</span>
@@ -158,15 +158,15 @@
     </div>
     <div class="footer-col">
       <h4>Honest labels</h4>
-      <p>Payments, sponsor matching and payouts are simulated — nothing is charged. Predictions are statistical, not a guarantee. <button class="linklike" id="openMethodologyFooter" type="button">Read the methodology &amp; limitations</button>.</p>
+      <p>Payments, sponsor matching and payouts are simulated — nothing is charged. Predictions are statistical, not a guarantee. <button class="linklike" id="openMethodologyFooter" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer">Read the methodology &amp; limitations</button>.</p>
     </div>
   </div>
-  <p class="footer-base">Code MIT · docs CC BY 4.0 (planned) · no analytics, no external fonts, no network calls after load.</p>
+  <p class="footer-base">Code MIT · docs CC BY 4.0 · no analytics, no external fonts, no network calls after load.</p>
 </footer>
 
 <!-- ============================== METHODOLOGY DRAWER ============================== -->
 <div class="drawer-overlay" id="drawerOverlay" hidden></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true" tabindex="-1">
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true" tabindex="-1" inert>
   <div class="drawer-head">
     <div>
       <p class="eyebrow">Transparency</p>
