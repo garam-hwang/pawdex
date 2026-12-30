@@ -27,7 +27,9 @@
   function num(v) {
     if (isMissing(v)) return NaN;
     var n = typeof v === 'number' ? v : Number(v);
-    return Number.isNaN(n) ? NaN : n;
+    // Non-finite values (Infinity, -Infinity) are treated like a missing value, so one bad field
+    // cannot turn the whole logit into NaN/Infinity.
+    return Number.isFinite(n) ? n : NaN;
   }
   function sigmoid(x) {
     if (x >= 0) { var z = Math.exp(-x); return 1 / (1 + z); }

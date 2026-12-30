@@ -22,6 +22,7 @@ issues a monthly impact statement.
 | `data/catalog.json`, `data/photos.json` | Label tables, photo index |
 | `assets/photos/*.webp` | 52 demo photos (480×480 WebP q70, 1.16 MB total) — a small subset of the starter data, shown for demonstration only |
 | `COST_BUDGET.md` | Measured $0/month budget for 1,000 active users |
+| `tests/test_model.js`, `tests/index.html` | Public self-tests for `model.js` (synthetic inputs only; no dependencies) |
 | `DEPLOY_STEPS.md` | Exact steps for GitHub Pages or Cloudflare Pages (run only after approval) |
 | `LICENSE`, `NOTICE.md` | Code MIT · documentation CC BY 4.0 · data attribution |
 
@@ -36,6 +37,18 @@ python3 -m http.server 8080      # any static server works
 ```
 
 (`file://` blocks `fetch()` of the JSON data, so a tiny static server is needed.)
+
+## Tests
+
+`tests/test_model.js` checks `model.js` with synthetic inputs only (no private data): finite probabilities in
+`[0, 1]`, `breakdown()` identity `p = sigmoid(intercept + Σ terms)`, `explain()` contributions summing to the
+logit, monotonic response per coefficient, the five-band survival distribution summing to 1 and anchored to
+`predict()`, and safe handling of missing / extreme / non-finite / unknown inputs.
+
+```bash
+node tests/test_model.js          # terminal: prints PASS/FAIL per check, exits non-zero on failure
+python3 -m http.server 8080       # browser: open http://localhost:8080/tests/
+```
 
 ## Accessibility
 
